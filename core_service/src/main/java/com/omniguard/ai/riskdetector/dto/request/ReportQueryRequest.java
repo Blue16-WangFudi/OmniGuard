@@ -1,0 +1,12 @@
+package com.omniguard.ai.riskdetector.dto.request;
+
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+@Data
+@NoArgsConstructor
+@AllArgsConstructor
+public class ReportQueryRequest {
+    String reportId ; // 报告id
+}

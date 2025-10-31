@@ -1,0 +1,103 @@
+# 配置示例文件（不含真实密钥）。
+# 使用方法：复制本文件为同目录下的 config.yaml，并按需填写各项。
+# 注意：请勿将真实密钥提交到 Git，仓库已忽略 sub_service/config.yaml。
+
+client:
+  version: "0.0.1 - alpha"
+
+server:
+  url: "ws://your-server:8090/websocket"  # 服务端 WebSocket 地址
+  id: "your-client-id"                    # 客户端唯一标识
+  name: "OminGuard_Client"                # 客户端名称
+  performance: 4000                        # 性能参数
+  retry: 1                                 # 重试次数
+  network_adapter: "WLAN"                 # 网络适配器名称
+  report_interval: 10                      # 上报间隔（秒）
+
+  # 阿里云 OSS 配置（需填充密钥）
+  oss:
+    api_key: "YOUR_OSS_API_KEY"           # 必填：OSS访问密钥AK
+    api_secret: "YOUR_OSS_API_SECRET"     # 必填：OSS访问密钥SK
+    endpoint: "https://oss-cn-shenzhen.aliyuncs.com"
+    region: "cn-shenzhen"
+    bucket_name: "omniguard"
+
+  # 华为云 OBS 配置（需填充密钥）
+  obs:
+    bucket: "omniguard"
+    ak: "YOUR_OBS_AK"                     # 必填：OBS访问密钥AK
+    sk: "YOUR_OBS_SK"                     # 必填：OBS访问密钥SK
+    server: "https://obs.cn-north-4.myhuaweicloud.com"
+    endpoint: "omniguard.obs.cn-north-4.myhuaweicloud.com"
+
+  # 能力模块配置（保持与实际模块一致）
+  capabilities:
+    - capability_type: "TEXT_FEATURE"
+      location: "REMOTE"
+      name: "model_text_feature"
+      module:
+        name: "model_text_feature"
+        entry: "start_task"
+
+    - capability_type: "IMAGE_FEATURE"
+      location: "REMOTE"
+      name: "model_image_feature"
+      module:
+        name: "model_image_feature"
+        entry: "start_task"
+
+    - capability_type: "AUDIO_FEATURE"
+      location: "REMOTE"
+      name: "model_audio_feature"
+      module:
+        name: "model_audio_feature"
+        entry: "start_task"
+
+    - capability_type: "VIDEO_FEATURE"
+      location: "REMOTE"
+      name: "model_video_feature"
+      module:
+        name: "model_video_feature"
+        entry: "start_task"
+
+    - capability_type: "PRECISE_DETECTION"
+      location: "REMOTE"
+      name: "model_precise_detection"
+      module:
+        name: "model_precise_detection"
+        entry: "start_task"
+
+    - capability_type: "FAST_DETECTION"
+      location: "REMOTE"
+      name: "model_fast_detection"
+      module:
+        name: "model_fast_detection"
+        entry: "start_task"
+
+    - capability_type: "REPORT_GENERATOR"
+      location: "REMOTE"
+      name: "report_generator"
+      module:
+        name: "report_generator"
+        entry: "start_task"
+
+    - capability_type: "SUMMARY_GENERATE"
+      location: "REMOTE"
+      name: "summary_generate"
+      module:
+        name: "summary_generate"
+        entry: "start_task"
+
+# 大模型服务配置（需填充密钥）
+Qwen:
+  base_url: "https://dashscope.aliyuncs.com/compatible-mode/v1"
+  api_key: "YOUR_QWEN_API_KEY"             # 必填：Qwen API Key
+
+ChatGLM:
+  base_url: "https://open.bigmodel.cn/api/paas/v4/"
+  api_key: "YOUR_CHATGLM_API_KEY"          # 必填：ChatGLM API Key
+
+Ollama:
+  api_key: "ollama"                        # 本地服务默认占位值
+  base_url: "http://localhost:11434/v1"
+

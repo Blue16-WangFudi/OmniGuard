@@ -1,0 +1,591 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OmniGuard 风险检测报告</title>
+    <style>
+        :root {
+            --primary-color: #4a6cf7;
+            --secondary-color: #f7931e;
+            --danger-color: #e74c3c;
+            --success-color: #2ecc71;
+            --warning-color: #f39c12;
+            --info-color: #3498db;
+            --light-color: #f8f9fa;
+            --dark-color: #343a40;
+            --border-color: #e9ecef;
+            --text-color: #495057;
+            --bg-color: #ffffff;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: "Helvetica Neue", Arial, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+            line-height: 1.6;
+            color: var(--text-color);
+            background-color: #f5f7fa;
+            padding: 0;
+            margin: 0;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            background: linear-gradient(135deg, var(--primary-color), #6a11cb);
+            color: white;
+            padding: 30px 0;
+            text-align: center;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        
+        header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+        
+        header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+        
+        .stats-container {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+        
+        .stat-card {
+            flex: 1;
+            min-width: 200px;
+            background-color: var(--bg-color);
+            border-radius: 10px;
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+            transition: transform 0.3s ease;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .stat-card h3 {
+            font-size: 1.8rem;
+            color: var(--primary-color);
+            margin-bottom: 10px;
+        }
+        
+        .stat-card p {
+            font-size: 1rem;
+            color: var(--text-color);
+        }
+        
+        .results-container {
+            margin-bottom: 30px;
+        }
+        
+        .results-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .results-header h2 {
+            font-size: 1.8rem;
+            color: var(--dark-color);
+        }
+        
+        .filter-container {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .filter-btn {
+            padding: 8px 15px;
+            background-color: var(--light-color);
+            border: 1px solid var(--border-color);
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        
+        .filter-btn:hover, .filter-btn.active {
+            background-color: var(--primary-color);
+            color: white;
+        }
+        
+        .result-card {
+            background-color: var(--bg-color);
+            border-radius: 10px;
+            margin-bottom: 20px;
+            overflow: hidden;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+            transition: box-shadow 0.3s ease;
+        }
+        
+        .result-card:hover {
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .result-header {
+            padding: 15px 20px;
+            background-color: var(--light-color);
+            border-bottom: 1px solid var(--border-color);
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .result-header h3 {
+            font-size: 1.2rem;
+            color: var(--dark-color);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .result-header .badge {
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: bold;
+            color: white;
+        }
+        
+        .badge-high {
+            background-color: var(--danger-color);
+        }
+        
+        .badge-medium {
+            background-color: var(--warning-color);
+        }
+        
+        .badge-low {
+            background-color: var(--success-color);
+        }
+        
+        .result-content {
+            padding: 0;
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.5s ease, padding 0.3s ease;
+        }
+        
+        .result-content.active {
+            padding: 20px;
+            max-height: 2000px;
+        }
+        
+        .info-section {
+            margin-bottom: 20px;
+        }
+        
+        .info-section h4 {
+            font-size: 1.1rem;
+            color: var(--dark-color);
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .info-section h4 i {
+            color: var(--primary-color);
+        }
+        
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+        
+        .info-item {
+            background-color: var(--light-color);
+            padding: 10px 15px;
+            border-radius: 5px;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .info-item span:first-child {
+            font-size: 0.9rem;
+            color: var(--text-color);
+            opacity: 0.8;
+        }
+        
+        .info-item span:last-child {
+            font-weight: bold;
+            color: var(--dark-color);
+        }
+        
+        .data-files {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 10px;
+        }
+        
+        .data-file {
+            background-color: var(--light-color);
+            padding: 10px 15px;
+            border-radius: 5px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .data-file i {
+            color: var(--info-color);
+        }
+        
+        .analysis-section {
+            background-color: var(--light-color);
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+        
+        .analysis-overall {
+            font-size: 1.05rem;
+            color: var(--dark-color);
+            margin-bottom: 15px;
+            padding: 10px;
+            background-color: rgba(74, 108, 247, 0.05);
+            border-left: 4px solid var(--primary-color);
+            border-radius: 4px;
+        }
+        
+        .feature-points {
+            margin-top: 15px;
+        }
+        
+        .feature-point {
+            margin-bottom: 12px;
+            padding-bottom: 12px;
+            border-bottom: 1px dashed var(--border-color);
+        }
+        
+        .feature-point:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+            padding-bottom: 0;
+        }
+        
+        .feature-keyword {
+            font-weight: bold;
+            color: var(--primary-color);
+            margin-bottom: 5px;
+            display: block;
+        }
+        
+        .suggestions-section {
+            background-color: rgba(46, 204, 113, 0.05);
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid var(--success-color);
+        }
+        
+        .suggestion-item {
+            margin-bottom: 10px;
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+        }
+        
+        .suggestion-item i {
+            color: var(--success-color);
+            margin-top: 3px;
+        }
+        
+        footer {
+            text-align: center;
+            padding: 20px 0;
+            margin-top: 30px;
+            color: var(--text-color);
+            font-size: 0.9rem;
+            border-top: 1px solid var(--border-color);
+        }
+        
+        .category-chart {
+            height: 200px;
+            margin: 20px 0;
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                padding: 15px;
+            }
+            
+            header {
+                padding: 20px 0;
+            }
+            
+            header h1 {
+                font-size: 2rem;
+            }
+            
+            .stat-card {
+                min-width: 100%;
+            }
+            
+            .info-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        /* 图标字体 */
+        .icon {
+            display: inline-block;
+            width: 1em;
+            height: 1em;
+            stroke-width: 0;
+            stroke: currentColor;
+            fill: currentColor;
+            vertical-align: -0.125em;
+        }
+        
+        .chevron {
+            transition: transform 0.3s ease;
+        }
+        
+        .result-header.active .chevron {
+            transform: rotate(180deg);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🛡️ OmniGuard 风险检测报告</h1>
+            <p>生成时间: 2025-05-16 09:39:37</p>
+        </header>
+        
+        <div class="stats-container">
+            <div class="stat-card">
+                <h3>1</h3>
+                <p>总检测记录</p>
+            </div>
+            <div class="stat-card">
+                <h3>0</h3>
+                <p>高风险记录</p>
+            </div>
+        </div>
+        
+        <div class="results-container">
+            <div class="results-header">
+                <h2>检测结果详情</h2>
+                <div class="filter-container">
+                    <button class="filter-btn active" data-filter="all">全部</button>
+                    <button class="filter-btn" data-filter="high">高风险</button>
+                    <button class="filter-btn" data-filter="medium">中风险</button>
+                    <button class="filter-btn" data-filter="low">低风险</button>
+                </div>
+            </div>
+
+            <div class="result-card" data-risk="low">
+                <div class="result-header" onclick="toggleResult(this)">
+                    <h3>
+                        📌 检测记录 #1
+                        <span class="badge badge-low">低风险</span>
+                    </h3>
+                    <svg class="icon chevron" viewBox="0 0 1024 1024" width="16" height="16">
+                        <path d="M512 714.667l-256-256 59.733-59.733L512 595.2l196.267-196.267L768 458.667z"/>
+                    </svg>
+                </div>
+                <div class="result-content">
+                    <div class="info-section">
+                        <h4>🔍 基本信息</h4>
+                        <div class="info-grid">
+                            <div class="info-item">
+                                <span>检测ID</span>
+                                <span>ID-1</span>
+                            </div>
+                            <div class="info-item">
+                                <span>检测时间</span>
+                                <span>2025-05-16 08:29:28</span>
+                            </div>
+                            <div class="info-item">
+                                <span>检测类型</span>
+                                <span>风险检测</span>
+                            </div>
+                            <div class="info-item">
+                                <span>检测模式</span>
+                                <span>PRECISE</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="info-section">
+                        <h4>📍 数据来源</h4>
+                        <div class="info-grid">
+                            <div class="info-item">
+                                <span>省份</span>
+                                <span>ChongQing</span>
+                            </div>
+                            <div class="info-item">
+                                <span>城市</span>
+                                <span>BeiBei</span>
+                            </div>
+                            <div class="info-item">
+                                <span>联系电话</span>
+                                <span>15281991073</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="info-section">
+                        <h4>📂 检测数据</h4>
+                        <div class="data-files">
+
+                            <div class="data-file">
+                                <span>🎵 AUDIO</span>
+                                <span>resources/risk/risk.mp3</span>
+                            </div>
+
+                        </div>
+                    </div>
+                    
+                    <div class="info-section">
+                        <h4>🔬 风险分析</h4>
+                        <div class="info-grid">
+                            <div class="info-item">
+                                <span>风险类别</span>
+                                <span>舆论误导与虚假信息</span>
+                            </div>
+                            <div class="info-item">
+                                <span>置信度</span>
+                                <span>30%</span>
+                            </div>
+                        </div>
+                        
+                        <div class="analysis-section">
+                            <div class="analysis-overall">
+                                音频文件中包含多个可能引起用户恐慌的关键词，试图通过制造紧迫感和安全威胁来获取用户的敏感信息。
+                            </div>
+                            
+                            <h4>关键特征点</h4>
+                            <div class="feature-points">
+
+                                <div class="feature-point">
+                                    <span class="feature-keyword">🔑 异常交易</span>
+                                    <span>提到‘境外有大量消费，疑似被盗刷’，意在引发用户对账户安全的关注和担忧。</span>
+                                </div>
+
+                                <div class="feature-point">
+                                    <span class="feature-keyword">🔑 资金安全</span>
+                                    <span>以‘紧急处理’为由，要求用户提供配合，暗示不采取行动可能导致严重后果。</span>
+                                </div>
+
+                                <div class="feature-point">
+                                    <span class="feature-keyword">🔑 防止损失</span>
+                                    <span>强调需要进行‘账户验证’，进一步引导用户提供敏感信息以保护资产安全。</span>
+                                </div>
+
+                                <div class="feature-point">
+                                    <span class="feature-keyword">🔑 安全威胁</span>
+                                    <span>警告账户可能会被冻结，增加用户的焦虑情绪，降低其判断能力。</span>
+                                </div>
+
+                                <div class="feature-point">
+                                    <span class="feature-keyword">🔑 恐吓语气</span>
+                                    <span>使用‘请您尽快提供信息’等表述，强化紧迫感，促使用户快速做出决定。</span>
+                                </div>
+
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="info-section">
+                        <h4>⚡ 处理建议</h4>
+                        <div class="suggestions-section">
+
+                            <div class="suggestion-item">
+                                <span>✅</span>
+                                <span>保持冷静，不要因对方的语言而产生过度恐慌。</span>
+                            </div>
+
+                            <div class="suggestion-item">
+                                <span>✅</span>
+                                <span>不要轻易提供个人或账户信息，尤其是涉及密码、验证码等内容。</span>
+                            </div>
+
+                            <div class="suggestion-item">
+                                <span>✅</span>
+                                <span>联系官方渠道确认信息真实性，避免直接与可疑来源互动。</span>
+                            </div>
+
+                            <div class="suggestion-item">
+                                <span>✅</span>
+                                <span>记录可疑来电或信息内容，并向相关部门举报以维护自身权益。</span>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+    
+    <footer>
+        <p>© 2025 OmniGuard 风险检测系统 - 保护您的数字安全</p>
+    </footer>
+    
+    <script>
+        // 切换结果卡片展开/折叠
+        function toggleResult(header) {
+            const content = header.nextElementSibling;
+            header.classList.toggle('active');
+            content.classList.toggle('active');
+        }
+        
+        // 过滤结果
+        const filterButtons = document.querySelectorAll('.filter-btn');
+        const resultCards = document.querySelectorAll('.result-card');
+        
+        filterButtons.forEach(button => {
+            button.addEventListener('click', () => {
+                // 更新按钮状态
+                filterButtons.forEach(btn => btn.classList.remove('active'));
+                button.classList.add('active');
+                
+                // 过滤结果
+                const filter = button.getAttribute('data-filter');
+                resultCards.forEach(card => {
+                    if (filter === 'all' || card.getAttribute('data-risk') === filter) {
+                        card.style.display = 'block';
+                    } else {
+                        card.style.display = 'none';
+                    }
+                });
+            });
+        });
+        
+        // 默认展开第一个结果
+        if (resultCards.length > 0) {
+            const firstHeader = resultCards[0].querySelector('.result-header');
+            const firstContent = resultCards[0].querySelector('.result-content');
+            firstHeader.classList.add('active');
+            firstContent.classList.add('active');
+        }
+    </script>
+</body>
+</html>
